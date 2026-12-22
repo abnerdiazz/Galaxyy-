@@ -108,7 +108,7 @@ const heartImages = [
     ...(await detectarImagenes().catch(() => []))
 ];
 // Si no se detectó ninguna foto, usa la lista original del código
-if (heartImages.length === 0) heartImages.push('./image/1.jpg', './image/2.jpg', './image/3.jpg', './image/4.jpg'), './image/5.jpg'; 
+if (heartImages.length === 0) heartImages.push('./image/1.jpg', './image/2.jpg', './image/3.jpg', './image/4.jpg');
 
 const textureLoader = new THREE.TextureLoader();
 const numGroups = heartImages.length;
@@ -1331,7 +1331,11 @@ window.addEventListener('orientationchange', () => {
 });
 setFullScreen();
 
-const preventDefault = event => event.preventDefault();
+// Bloquea el movimiento táctil de la página, EXCEPTO dentro de la carta (para poder hacer scroll)
+const preventDefault = event => {
+    if (event.target && event.target.closest && event.target.closest('#letter-modal')) return;
+    event.preventDefault();
+};
 document.addEventListener('touchmove', preventDefault, { passive: false });
 document.addEventListener('gesturestart', preventDefault, { passive: false });
 
