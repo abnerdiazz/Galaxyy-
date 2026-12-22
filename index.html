@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <!-- MANIFEST -->
+<link rel="manifest" href="manifest.json">
+
+<!-- ICONO NORMAL -->
+<link rel="icon" type="image/png" sizes="32x32" href="image/icon-32.png">
+
+<!-- IOS -->
+<link rel="apple-touch-icon" href="image/icon-152.png">
+
+<!-- IOS modo app -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MiApp">
+
+<!-- COLOR ANDROID -->
+<meta name="theme-color" content="#ffffff">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Galaxy 💖</title>
+    <link rel="icon" type="image/png" href="/heart.png" sizes="16x16" />
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Parisienne&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Importmap cho THREE.js -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.152.2/build/three.module.js",
+        "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.152.2/examples/jsm/controls/OrbitControls.js",
+        "three/examples/jsm/loaders/FontLoader.js": "https://unpkg.com/three@0.152.2/examples/jsm/loaders/FontLoader.js",
+        "three/examples/jsm/geometries/TextGeometry.js": "https://unpkg.com/three@0.152.2/examples/jsm/geometries/TextGeometry.js"
+      }
+    }
+  </script>
+
+    <style>
+        .text-white {
+            color: white !important;
+        }
+
+        .btn-audio-toggle {
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .music-status {
+            display: flex;
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            z-index: 9999;
+            align-items: center;
+            font-family: sans-serif;
+            font-size: 14px;
+        }
+
+        .music-status .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #a259f7;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        body.portrait-mode #landscape-warning {
+            display: flex;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="container"></div>
+
+    <div id="landscape-warning">
+    <div class="warning-content">
+        <div class="rotate-icon"></div>
+        <h1>Amor</h1>
+        <h1>Planeta</h1>
+        <p style="font-size: 0.6em;">¡Gire su teléfono horizontalmente para ver algo mágico!</p>
+        <p style="font-size: 0.6em;">Toque el planeta del centro para comenzar.</p>
+        <p style="font-size: 0.6em;">Cuando termine la animación, haga zoom con dos dedos para ver las fotos.</p>
+        <p style="font-size: 0.6em;">Toque el planeta otra vez para abrir su carta.</p>
+        <div class="stars-bg"></div>
+    </div>
+</div>
+
+<!-- Aviso de zoom -->
+<div id="zoom-hint">
+    <div class="pinch"><i></i><i></i></div>
+    <span id="zoom-hint-text"></span>
+</div>
+
+<!-- Música -->
+<button id="toggle-audio" class="btn-audio-toggle" aria-label="Música"><i id="audio-icon" class="fa-solid fa-volume-xmark"></i></button>
+
+<!-- Botón de la carta (aparece al terminar la animación) -->
+
+<!-- Carta -->
+<div id="letter-modal" aria-hidden="true">
+    <div class="letter-card">
+        <div class="letter-stars"></div>
+        <div id="letter-body">
+            <h2 id="letter-title"></h2>
+            <div id="letter-text"></div>
+            <p id="letter-sign"></p>
+        </div>
+        <button id="letter-close">Cerrar</button>
+    </div>
+</div>
+
+    <div id="dark-overlay"></div>
+    <div id="info"></div>
+
+    <script>
+        window.dataLove2Loveloom = {
+            template: "galaxy",
+            data: {
+                keychain: { name: "LA AMO", phone: "LA AMO", address: "LA AMO" },
+                // Nombre que flota sobre el planeta antes de comenzar
+                nombre: "Sammy",
+                // Aros de texto alrededor del planeta (2 aros: "I LOVE YOU" + este)
+                ringTexts: ["Para la mash linda", "SIEMPRE JUNTOS MAMI"],
+                // Carta que se abre al tocar el planeta
+                carta: {
+                    titulo: "Para usted mi esposhita💌",
+                    parrafos: [
+                        "Hay amaneceres que tiñen el cielo de oro y hacen callar al mundo entero. Yo los he visto, y sin embargo ninguno me detiene el corazón como lo hace la luz de sus ojitos cuando sonríe.",
+                        "He mirado el mar en calma, ese azul infinito donde uno quisiera perderse para siempre, y he pensado que ni el horizonte más profundo guarda tanta ternura como su mirada. Sus ojos son un paisaje al que siempre quiero volver.",
+                        "Dicen que en las noches más claras las estrellas conversan entre ellas. Yo creo que se han reunido a mirarla, porque ninguna brilla como usted cuando me habla. Si pudiera, le pediría al universo que bajara todas sus luces solo para que usted viera lo que yo veo cuando la miro.",
+                        "La distancia nos pone kilómetros de por medio, pero no puede con lo que siento. Cada vez que cierro los ojos, la encuentro: en el viento que me roza, en la luna que nos cubre a los dos, en el silencio que se llena de su nombre. Usted vive en cada lugar bonito que alguna vez imaginé.",
+                        "No sé cuánto falta para poder tenerla frente a mí, pero sí sé que ese día voy a mirarla despacio, como se mira un atardecer que uno no quiere que termine. Y le voy a decir, sin prisa, todo lo que hoy me guardo en el pecho.",
+                        "Gracias por ser mi paisaje favorito, mi calma y mi lugar seguro. Mientras exista un cielo sobre nosotros, yo la seguiré eligiendo, hoy, mañana y en todas las vidas que me regale el universo."
+                    ],
+                    firma: "Suyo, siempre 💖"
+                }
+            }
+        };
+    </script>
+
+    <script type="module" src="./script.js"></script>
+
+    <!-- Khởi tạo Music Manager -->
+    <script>
+    window.musicManager = {
+        audio: null,
+        isPlaying: false,
+
+        init() {
+            this.audio = new Audio('musica.mp3');
+            this.audio.loop = true;
+            this.audio.volume = 0.7;
+            this.audio.preload = "auto";
+
+            this.audio.onplay = () => {
+                this.isPlaying = true;
+                this.updateUI();
+            };
+
+            this.audio.onpause = () => {
+                this.isPlaying = false;
+                this.updateUI();
+            };
+
+            this.updateUI();
+        },
+
+        play() {
+            if (!this.audio) return Promise.reject('Audio no inicializado');
+            return this.audio.play().catch(e => {
+                console.warn('Error al reproducir música:', e);
+                throw e;
+            });
+        },
+
+        togglePlayback() {
+            if (!this.audio) return;
+            if (this.audio.paused) {
+                this.audio.play().catch(e => {
+                    console.warn('Error al reproducir música:', e);
+                });
+            } else {
+                this.audio.pause();
+            }
+        },
+
+        updateUI() {
+            const icon = document.getElementById('audio-icon');
+            if (!icon) return;
+            if (this.isPlaying) {
+                icon.classList.remove('fa-volume-xmark');
+                icon.classList.add('fa-volume-high');
+            } else {
+                icon.classList.remove('fa-volume-high');
+                icon.classList.add('fa-volume-xmark');
+            }
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        window.musicManager.init();
+        const toggleButton = document.getElementById('toggle-audio');
+        if (toggleButton) {
+            toggleButton.addEventListener('click', () => {
+                window.musicManager.togglePlayback();
+            });
+        } else {
+            console.warn('Botón toggle-audio no encontrado');
+        }
+    });
+</script>
+</body>
+
+</html>
